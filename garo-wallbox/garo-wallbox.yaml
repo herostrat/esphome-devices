@@ -43,8 +43,11 @@ uart:
 
 external_components:
   - source:
-      type: local
-      path: components
+      type: git
+      url: https://github.com/herostrat/esphome-devices.git
+      ref: main
+      path: garo-wallbox/components
+    components: [garo_wallbox]
 
 # --- Wallbox hub ------------------------------------------------------------
 # Polls telemetry; bounded control writes (st/sl) only when armed.

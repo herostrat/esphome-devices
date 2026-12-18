@@ -89,4 +89,26 @@ jobs:
           print('wifi_ssid: "ci"')
           print('wifi_password: "ci-ci-ci"')
           PY
+      - name: Use local component for CI build
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("garo-wallbox/garo-wallbox.yaml")
+          s = p.read_text()
+          git_source = '''external_components:
+            - source:
+                type: git
+                url: https://github.com/herostrat/esphome-devices.git
+                ref: main
+                path: garo-wallbox/components
+              components: [garo_wallbox]
+          '''
+          local_source = '''external_components:
+            - source:
+                type: local
+                path: components
+          '''
+          assert git_source in s
+          p.write_text(s.replace(git_source, local_source, 1))
+          PY
       - run: uv run --no-sync esphome compile garo-wallbox/garo-wallbox.yaml
