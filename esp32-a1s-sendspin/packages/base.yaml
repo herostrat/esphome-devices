@@ -1,0 +1,40 @@
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.11.0
+
+esp32:
+  board: esp-wrover-kit
+  flash_size: 4MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+
+# Require PSRAM (fail instead of falling back to internal RAM); 40 MHz
+# matches the flash clock on classic ESP32.
+psram:
+  mode: quad
+  speed: 40MHz
+  ignore_not_found: false
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+# OTA reuses the API encryption key (no separate password).
+ota:
+  - platform: esphome
+    encryption: {}
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  ap:
+    ssid: "${friendly_name} Fallback"
+    password: !secret fallback_ap_password
+
+captive_portal:

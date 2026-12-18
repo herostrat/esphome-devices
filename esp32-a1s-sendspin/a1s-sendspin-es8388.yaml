@@ -1,0 +1,51 @@
+# ES8388 variant: I2C address 0x10.
+
+substitutions:
+  name: a1s-sendspin                    # unique hostname: lowercase letters, digits, hyphens
+  friendly_name: A1S Sendspin Speaker   # display name in Home Assistant and Music Assistant
+
+packages:
+  base: !include packages/base.yaml
+  sendspin: !include packages/sendspin.yaml
+  buttons: !include packages/buttons.yaml
+
+i2c:
+  id: i2c_bus
+  sda: GPIO33
+  scl: GPIO32
+  frequency: 100kHz
+  scan: true
+
+i2s_audio:
+  - id: i2s_bus
+    i2s_lrclk_pin: GPIO25
+    i2s_bclk_pin: GPIO27
+    i2s_mclk_pin: GPIO0
+
+audio_dac:
+  - platform: es8388
+    id: codec
+    i2c_id: i2c_bus
+    address: 0x10
+
+select:
+  - platform: es8388
+    es8388_id: codec
+    dac_output:
+      id: dac_output
+      internal: true
+      initial_option: BOTH
+
+speaker:
+  - platform: i2s_audio
+    id: i2s_speaker
+    i2s_audio_id: i2s_bus
+    dac_type: external
+    i2s_dout_pin: GPIO26
+    channel: stereo
+    sample_rate: 48000
+    bits_per_sample: 16bit
+    buffer_duration: 100ms
+    timeout: never
+    keep_alive: true
+    audio_dac: codec

@@ -1,0 +1,73 @@
+# Local controls; KEY3 (LED D5) and KEY6 (plug detect on some revisions) unused.
+
+binary_sensor:
+  - platform: gpio
+    id: key_mute
+    name: Key 1 Mute
+    pin:
+      number: GPIO36
+      inverted: true
+      mode:
+        input: true
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 20ms
+    on_press:
+      - if:
+          condition:
+            media_player.is_muted: speaker_player
+          then:
+            - media_player.unmute: speaker_player
+          else:
+            - media_player.mute: speaker_player
+
+  - platform: gpio
+    id: key_volume_down
+    name: Key 2 Volume Down
+    pin:
+      number: GPIO13
+      inverted: true
+      mode:
+        input: true
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 20ms
+    on_press:
+      - media_player.volume_down: speaker_player
+
+  - platform: gpio
+    id: key_play_pause
+    name: Key 4 Play Pause
+    pin:
+      number: GPIO23
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 20ms
+    on_press:
+      - media_player.toggle: speaker_player
+
+  - platform: gpio
+    id: key_volume_up
+    name: Key 5 Volume Up
+    pin:
+      number: GPIO18
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 20ms
+    on_press:
+      - media_player.volume_up: speaker_player
+
+# D4 (GPIO22) is active low.
+status_led:
+  id: board_led
+  pin:
+    number: GPIO22
+    inverted: true

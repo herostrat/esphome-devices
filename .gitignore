@@ -1,0 +1,43 @@
+# Secrets (use the *.example files as templates)
+secrets.yaml
+*secret*.yaml
+*secret*.yml
+.env
+.env.*
+!.env.example
+
+# Local per-device configs
+local-*.yaml
+
+# ESPHome / PlatformIO build artifacts
+.esphome/
+build/
+.pio/
+.platformio/
+*.elf
+*.bin
+*.hex
+*.uf2
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Editor swap files
+*.kate-swp

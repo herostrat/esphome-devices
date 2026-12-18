@@ -1,0 +1,116 @@
+# FLAC/PCM only (no Opus) to save flash and RAM on classic ESP32.
+audio:
+  codecs:
+    flac:
+      buffer_memory: internal
+
+sendspin:
+  id: sendspin_hub
+  manufacturer: AI-Thinker
+  model: ESP32-A1S Audio Kit v2.2
+  firmware_version: "1.0.0"
+  task_stack_in_psram: true
+
+media_source:
+  - platform: sendspin
+    id: sendspin_source
+    sample_rate: 48000
+    bits_per_sample: 16
+    codecs: [flac, pcm]
+    buffer_size: 1000000
+    decode_memory: internal
+    initial_static_delay: 0ms
+    static_delay_adjustable: true
+    task_stack_in_psram: true
+
+media_player:
+  - platform: speaker_source
+    id: speaker_player
+    name: Speaker
+    volume_initial: 0.4
+    volume_min: 0.0
+    volume_max: 0.85
+    volume_increment: 0.05
+    media_pipeline:
+      speaker: i2s_speaker
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 2
+      sources:
+        - sendspin_source
+    on_play:
+      - if:
+          condition:
+            binary_sensor.is_off: jack_plugged
+          then:
+            - switch.turn_on: speaker_amp
+    on_idle:
+      - switch.turn_off: speaker_amp
+
+# J2 grounds GPIO39 when a plug is inserted; R36 is the external pull-up.
+binary_sensor:
+  - platform: gpio
+    id: jack_plugged
+    name: 3.5 mm Plug Inserted
+    pin:
+      number: GPIO39
+      inverted: true
+      mode:
+        input: true
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 20ms
+    on_press:
+      - switch.turn_off: speaker_amp
+
+switch:
+  # Amp enable (GPIO21): on only during playback with no plug in J2.
+  - platform: gpio
+    id: speaker_amp
+    internal: true
+    pin: GPIO21
+    restore_mode: ALWAYS_OFF
+
+  - platform: sendspin
+    id: sendspin_switch
+    type: enabled
+    name: Sendspin
+    restore_mode: RESTORE_DEFAULT_ON
+
+  # Turns off guest playback after pairing a trusted server.
+  - platform: sendspin
+    id: unpaired_access_switch
+    type: unpaired_access
+    name: Unpaired Access
+    restore_mode: RESTORE_DEFAULT_ON
+
+button:
+  # Dynamic-code pairing needs no confirmation, but this resets the
+  # lockout after 20 wrong codes.
+  - platform: template
+    id: confirm_pairing
+    name: Confirm Pairing
+    icon: mdi:link-variant
+    on_press:
+      - sendspin.confirm_pairing_window:
+
+text_sensor:
+  - platform: sendspin
+    id: pairing_code
+    type: pairing_code
+    name: Sendspin Pairing Code
+
+  - platform: sendspin
+    id: track_title
+    type: title
+    name: Track Title
+
+  - platform: sendspin
+    id: track_artist
+    type: artist
+    name: Artist
+
+  - platform: sendspin
+    id: track_album
+    type: album
+    name: Album

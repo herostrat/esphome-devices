@@ -1,0 +1,941 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="980"
+   height="610"
+   viewBox="0 0 980 610"
+   font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+   font-size="13"
+   version="1.1"
+   id="svg55"
+   sodipodi:docname="wiring.svg"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs55" />
+  <sodipodi:namedview
+     id="namedview55"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="1.9"
+     inkscape:cx="490"
+     inkscape:cy="305"
+     inkscape:window-width="3440"
+     inkscape:window-height="1368"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg55" />
+  <rect
+     width="980"
+     height="610"
+     fill="#ffffff"
+     id="rect1" />
+  <rect
+     x="30.012032"
+     y="50.012032"
+     width="299.97595"
+     height="485.23911"
+     rx="9.999198"
+     fill="#fff9db"
+     stroke="#e67700"
+     stroke-width="1.52406"
+     id="rect2" />
+  <text
+     x="180"
+     y="78"
+     text-anchor="middle"
+     font-size="16"
+     font-weight="700"
+     fill="#5c3d00"
+     id="text2">GARO GLB mainboard</text>
+  <text
+     x="180"
+     y="96"
+     text-anchor="middle"
+     font-size="12"
+     fill="#5c3d00"
+     id="text3">2×20 socket · WLAN module 353437 slot</text>
+  <rect
+     x="87.367119"
+     y="105.89344"
+     width="137.89734"
+     height="398.21313"
+     rx="5.4077387"
+     fill="#ffffff"
+     stroke="#e67700"
+     stroke-width="0.986871"
+     id="rect3" />
+  <rect
+     x="104"
+     y="481"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect4" />
+  <text
+     x="122"
+     y="492"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text4">1</text>
+  <rect
+     x="174"
+     y="481"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#e5dbff"
+     stroke="#6741d9"
+     stroke-width="1.4"
+     id="rect5" />
+  <text
+     x="192"
+     y="492"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#4c3599"
+     id="text5">2</text>
+  <rect
+     x="104"
+     y="462"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect6" />
+  <text
+     x="122"
+     y="473"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text6">3</text>
+  <rect
+     x="174"
+     y="462"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect7" />
+  <text
+     x="192"
+     y="473"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text7">4</text>
+  <rect
+     x="104"
+     y="443"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect8" />
+  <text
+     x="122"
+     y="454"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text8">5</text>
+  <rect
+     x="174"
+     y="443"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#e9ecef"
+     stroke="#495057"
+     stroke-width="1.4"
+     id="rect9" />
+  <text
+     x="192"
+     y="454"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#212529"
+     id="text9">6</text>
+  <rect
+     x="104"
+     y="424"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect10" />
+  <text
+     x="122"
+     y="435"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text10">7</text>
+  <rect
+     x="174"
+     y="424"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffe3e3"
+     stroke="#e03131"
+     stroke-width="1.4"
+     id="rect11" />
+  <text
+     x="192"
+     y="435"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#c92a2a"
+     id="text11">8</text>
+  <rect
+     x="104"
+     y="405"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect12" />
+  <text
+     x="122"
+     y="416"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text12">9</text>
+  <rect
+     x="174"
+     y="405"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#e7f5ff"
+     stroke="#1971c2"
+     stroke-width="1.4"
+     id="rect13" />
+  <text
+     x="192"
+     y="416"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#0b4f8a"
+     id="text13">10</text>
+  <rect
+     x="104"
+     y="386"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect14" />
+  <text
+     x="122"
+     y="397"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text14">11</text>
+  <rect
+     x="174"
+     y="386"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect15" />
+  <text
+     x="192"
+     y="397"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text15">12</text>
+  <rect
+     x="104"
+     y="367"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect16" />
+  <text
+     x="122"
+     y="378"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text16">13</text>
+  <rect
+     x="174"
+     y="367"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect17" />
+  <text
+     x="192"
+     y="378"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text17">14</text>
+  <rect
+     x="104"
+     y="348"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect18" />
+  <text
+     x="122"
+     y="359"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text18">15</text>
+  <rect
+     x="174"
+     y="348"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect19" />
+  <text
+     x="192"
+     y="359"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text19">16</text>
+  <rect
+     x="104"
+     y="329"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect20" />
+  <text
+     x="122"
+     y="340"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text20">17</text>
+  <rect
+     x="174"
+     y="329"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect21" />
+  <text
+     x="192"
+     y="340"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text21">18</text>
+  <rect
+     x="104"
+     y="310"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect22" />
+  <text
+     x="122"
+     y="321"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text22">19</text>
+  <rect
+     x="174"
+     y="310"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect23" />
+  <text
+     x="192"
+     y="321"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text23">20</text>
+  <rect
+     x="104"
+     y="291"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect24" />
+  <text
+     x="122"
+     y="302"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text24">21</text>
+  <rect
+     x="174"
+     y="291"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect25" />
+  <text
+     x="192"
+     y="302"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text25">22</text>
+  <rect
+     x="104"
+     y="272"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect26" />
+  <text
+     x="122"
+     y="283"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text26">23</text>
+  <rect
+     x="174"
+     y="272"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect27" />
+  <text
+     x="192"
+     y="283"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text27">24</text>
+  <rect
+     x="104"
+     y="253"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect28" />
+  <text
+     x="122"
+     y="264"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text28">25</text>
+  <rect
+     x="174"
+     y="253"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect29" />
+  <text
+     x="192"
+     y="264"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text29">26</text>
+  <rect
+     x="104"
+     y="234"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect30" />
+  <text
+     x="122"
+     y="245"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text30">27</text>
+  <rect
+     x="174"
+     y="234"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect31" />
+  <text
+     x="192"
+     y="245"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text31">28</text>
+  <rect
+     x="104"
+     y="215"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect32" />
+  <text
+     x="122"
+     y="226"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text32">29</text>
+  <rect
+     x="174"
+     y="215"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect33" />
+  <text
+     x="192"
+     y="226"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text33">30</text>
+  <rect
+     x="104"
+     y="196"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect34" />
+  <text
+     x="122"
+     y="207"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text34">31</text>
+  <rect
+     x="174"
+     y="196"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect35" />
+  <text
+     x="192"
+     y="207"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text35">32</text>
+  <rect
+     x="104"
+     y="177"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect36" />
+  <text
+     x="122"
+     y="188"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text36">33</text>
+  <rect
+     x="174"
+     y="177"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect37" />
+  <text
+     x="192"
+     y="188"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text37">34</text>
+  <rect
+     x="104"
+     y="158"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect38" />
+  <text
+     x="122"
+     y="169"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text38">35</text>
+  <rect
+     x="174"
+     y="158"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect39" />
+  <text
+     x="192"
+     y="169"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text39">36</text>
+  <rect
+     x="104"
+     y="139"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect40" />
+  <text
+     x="122"
+     y="150"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text40">37</text>
+  <rect
+     x="174"
+     y="139"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect41" />
+  <text
+     x="192"
+     y="150"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text41">38</text>
+  <rect
+     x="104"
+     y="120"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect42" />
+  <text
+     x="122"
+     y="131"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text42">39</text>
+  <rect
+     x="174"
+     y="120"
+     width="36"
+     height="14"
+     rx="3"
+     fill="#ffffff"
+     stroke="#ced4da"
+     stroke-width="1"
+     id="rect43" />
+  <text
+     x="192"
+     y="131"
+     text-anchor="middle"
+     font-size="10"
+     font-family="ui-monospace, monospace"
+     fill="#495057"
+     id="text43">40</text>
+  <text
+     x="180"
+     y="524"
+     text-anchor="middle"
+     font-size="11"
+     fill="#7a5b00"
+     id="text44">TXD/RXD as on the original Pi module</text>
+  <rect
+     x="550.02222"
+     y="250.02223"
+     width="399.95554"
+     height="286.27133"
+     rx="9.998889"
+     fill="#ebfbee"
+     stroke="#2f9e44"
+     stroke-width="1.54445"
+     id="rect44" />
+  <text
+     x="750"
+     y="280"
+     text-anchor="middle"
+     font-size="16"
+     font-weight="700"
+     fill="#2b8a3e"
+     id="text45">ESP32-S3 DevKit</text>
+  <path
+     d="M 212 412 H 380 V 360 H 548"
+     fill="none"
+     stroke="#1971c2"
+     stroke-width="2.5"
+     id="path46" />
+  <text
+     x="453.6842"
+     y="352.42105"
+     text-anchor="middle"
+     font-size="11px"
+     font-weight="700"
+     fill="#1971c2"
+     id="text47">RXD</text>
+  <rect
+     x="574"
+     y="344"
+     width="350"
+     height="32"
+     rx="6"
+     fill="#e7f5ff"
+     stroke="#1971c2"
+     id="rect47" />
+  <text
+     x="590"
+     y="364"
+     font-family="ui-monospace, monospace"
+     font-size="13"
+     fill="#1971c2"
+     id="text48">GPIO18  RX  —  pin 10 (RXD)</text>
+  <path
+     d="M 212 431 H 420 V 410 H 548"
+     fill="none"
+     stroke="#e03131"
+     stroke-width="2.5"
+     id="path48" />
+  <text
+     x="454.73685"
+     y="404.52631"
+     text-anchor="middle"
+     font-size="11px"
+     font-weight="700"
+     fill="#e03131"
+     id="text49">TXD</text>
+  <rect
+     x="574"
+     y="394"
+     width="350"
+     height="32"
+     rx="6"
+     fill="#ffe3e3"
+     stroke="#e03131"
+     id="rect49" />
+  <text
+     x="590"
+     y="414"
+     font-family="ui-monospace, monospace"
+     font-size="13"
+     fill="#e03131"
+     id="text50">GPIO17  TX  —  pin 8 (TXD)</text>
+  <path
+     d="M 212 450 H 460 V 460 H 548"
+     fill="none"
+     stroke="#495057"
+     stroke-width="2.5"
+     id="path50" />
+  <text
+     x="427.36841"
+     y="464.52631"
+     text-anchor="middle"
+     font-size="11px"
+     font-weight="700"
+     fill="#495057"
+     id="text51">GND</text>
+  <rect
+     x="574"
+     y="444"
+     width="350"
+     height="32"
+     rx="6"
+     fill="#e9ecef"
+     stroke="#495057"
+     id="rect51" />
+  <text
+     x="590"
+     y="464"
+     font-family="ui-monospace, monospace"
+     font-size="13"
+     fill="#495057"
+     id="text52">GND  —  pin 6 (GND)</text>
+  <path
+     d="M 212 488 H 500 V 510 H 548"
+     fill="none"
+     stroke="#6741d9"
+     stroke-width="2.5"
+     id="path52" />
+  <text
+     x="434.21054"
+     y="503.05264"
+     text-anchor="middle"
+     font-size="11px"
+     font-weight="700"
+     fill="#6741d9"
+     id="text53">5V</text>
+  <rect
+     x="574"
+     y="494"
+     width="350"
+     height="32"
+     rx="6"
+     fill="#e5dbff"
+     stroke="#6741d9"
+     id="rect53" />
+  <text
+     x="590"
+     y="514"
+     font-family="ui-monospace, monospace"
+     font-size="13"
+     fill="#6741d9"
+     id="text54">5V IN  —  pin 2 (5V)</text>
+</svg>
