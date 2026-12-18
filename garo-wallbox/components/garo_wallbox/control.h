@@ -189,6 +189,9 @@ struct ControlSnapshot {
 struct ControlConfig {
   bool allow_power_toggle = false;  // C2 only
   bool allow_st_while_charging = false;
+  // Ramp the charge current down to 6 A before sl OFF during charging.
+  uint8_t ramp_step_a = 1;
+  uint32_t ramp_interval_ms = 2000;
   uint8_t deployment_max = 16;  // YAML max_current_limit
   uint32_t st_rate_limit_ms = 5000;
   uint32_t sl_rate_limit_ms = 10000;
@@ -212,6 +215,9 @@ enum class ControlState : uint8_t {
   kVerifyRa,
   kRollbackSt,
   kVerify2Ra,
+  kRampWriteSt,
+  kRampVerifyRa,
+  kRampWait,
   kWriteSl,
   kVerifyRc,
 };
@@ -332,6 +338,10 @@ class ControlSequencer {
     ControlOp kind = ControlOp::kNone;
     uint8_t requested = 0;       // st
     bool desired_power = false;  // sl
+    bool ramp_ready_for_off = false;
+    uint8_t ramp_current = 0;
+    uint8_t pre_write_soft = 0;
+    uint32_t ramp_wait_until_ms = 0;
     RcReply pre_rc{};
     RsReply pre_rs{};
     RaReply pre_ra{};
@@ -372,12 +382,15 @@ class ControlSequencer {
   };
   Effective effective_from(const ControlSnapshot &snap) const;
   // Interlock/bounds validation. At pre_tx, rc/rs/ra freshness comes from
-  // the forced pre-reads and only id/config ages are re-checked.
+  // the forced pre-reads and only id/config ages are re-checked. `st_rules`
+  // applies st bounds/state rules (also used by ramp-off st steps).
   std::optional<ReasonCode> validate(const Effective &eff,
-                                     const ControlSnapshot &snap, bool pre_tx);
+                                     const ControlSnapshot &snap, bool pre_tx,
+                                     bool st_rules = false);
   std::optional<ReasonCode> check_bounds_and_range(
       const LimitBounds &bounds, uint8_t requested,
       std::optional<uint8_t> *upper_out) const;
+  uint8_t ramp_next_target(uint8_t current, const ControlSnapshot &snap) const;
   bool rate_limited(ControlOp op, uint32_t now_ms) const;
   bool rc_safe_for_thermal(const Effective &eff) const;
   void emit(const ControlEvent &event);

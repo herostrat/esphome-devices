@@ -324,6 +324,21 @@ std::optional<ReasonCode> ControlSequencer::check_bounds_and_range(
   return std::nullopt;
 }
 
+uint8_t ControlSequencer::ramp_next_target(uint8_t current,
+                                           const ControlSnapshot &snap) const {
+  constexpr uint8_t kFloorA = 6;
+  if (current <= kFloorA) return kFloorA;
+  const uint8_t step = config_.ramp_step_a == 0 ? 1 : config_.ramp_step_a;
+  const uint8_t span = static_cast<uint8_t>(current - kFloorA);
+  uint8_t target = static_cast<uint8_t>(current - (step < span ? step : span));
+  const Effective eff = effective_from(snap);
+  if (const auto upper = allowed_upper(eff.bounds);
+      upper.has_value() && *upper >= kFloorA && target > *upper) {
+    target = *upper;
+  }
+  return target < kFloorA ? kFloorA : target;
+}
+
 ControlSequencer::Effective ControlSequencer::effective_from(
     const ControlSnapshot &snap) const {
   Effective eff;
@@ -373,7 +388,8 @@ bool ControlSequencer::rc_safe_for_thermal(const Effective &eff) const {
 }
 
 std::optional<ReasonCode> ControlSequencer::validate(
-    const Effective &eff, const ControlSnapshot &snap, bool pre_tx) {
+    const Effective &eff, const ControlSnapshot &snap, bool pre_tx,
+    bool st_rules) {
   auto stale_reject = [](bool known, uint32_t age_ms, uint32_t threshold,
                          ReasonCode code) -> std::optional<ReasonCode> {
     if (!known || age_ms >= threshold) return code;
@@ -402,8 +418,8 @@ std::optional<ReasonCode> ControlSequencer::validate(
                             ReasonCode::kRejectedStaleConfig))
     return c;
 
-  // Bounds/range apply to st only.
-  if (op_.kind == ControlOp::kSt) {
+  // Bounds/range apply to st only (including ramp-off st steps).
+  if (st_rules) {
     if (auto c = check_bounds_and_range(eff.bounds, op_.requested, nullptr))
       return c;
   }
@@ -425,7 +441,7 @@ std::optional<ReasonCode> ControlSequencer::validate(
     return ReasonCode::kRejectedFaultState;
   }
 
-  if (op_.kind == ControlOp::kSt) {
+  if (st_rules) {
     if (eff.rc_status == 64 || eff.rc_status == 66) {
       if (!config_.allow_st_while_charging) {
         return ReasonCode::kRejectedChargingGate;
@@ -436,9 +452,12 @@ std::optional<ReasonCode> ControlSequencer::validate(
       return ReasonCode::kRejectedStateNotAllowed;
     }
   } else if (op_.kind == ControlOp::kSl) {
+    const bool charging = eff.rc_status == 64 || eff.rc_status == 66;
     const bool allowed_off =
         !op_.desired_power &&
         (eff.rc_status == 0 || eff.rc_status == 16 || eff.rc_status == 48 ||
+         (charging && config_.allow_st_while_charging &&
+          (!pre_tx || op_.ramp_ready_for_off)) ||
          ((eff.rc_status == 80 || eff.rc_status == 96) && !eff.rc_power));
     const bool allowed_on =
         op_.desired_power && (eff.rc_status == 0 || eff.rc_status == 48);
@@ -546,7 +565,7 @@ ReasonCode ControlSequencer::request_limit(float value_a,
       const uint8_t saved = op_.requested;
       op_.requested = req;
       const Effective eff = effective_from(snap);
-      auto code = validate(eff, snap, false);
+      auto code = validate(eff, snap, false, true);
       if (!code && rate_limited(ControlOp::kSt, now_ms)) {
         code = ReasonCode::kRejectedRateLimited;
       }
@@ -570,7 +589,7 @@ ReasonCode ControlSequencer::request_limit(float value_a,
   op_.kind = ControlOp::kSt;
   op_.requested = req;
   const Effective eff = effective_from(snap);
-  if (auto code = validate(eff, snap, false)) {
+  if (auto code = validate(eff, snap, false, true)) {
     const ReasonCode result = *code;
     op_ = Op{};
     return reject(result, ControlOp::kSt, req, false);
@@ -627,7 +646,10 @@ std::optional<TxRequest> ControlSequencer::next_transaction(
         state_ == ControlState::kVerifyRa ||
         state_ == ControlState::kVerifyRc ||
         state_ == ControlState::kRollbackSt ||
-        state_ == ControlState::kVerify2Ra) {
+        state_ == ControlState::kVerify2Ra ||
+        state_ == ControlState::kRampWriteSt ||
+        state_ == ControlState::kRampVerifyRa ||
+        state_ == ControlState::kRampWait) {
       latch();
     }
     complete(ReasonCode::kRejectedBootloader, now_ms, snap);
@@ -661,62 +683,90 @@ std::optional<TxRequest> ControlSequencer::next_transaction(
     return make_tx(cmd, buf, len, tag, 3);
   }
 
-  if (state_ == ControlState::kWriteSt || state_ == ControlState::kWriteSl) {
+  if (state_ == ControlState::kRampWait) {
+    if (!armed_) {
+      if (snap.ra_known) {
+        op_.has_readback_soft = true;
+        op_.readback_soft = snap.ra_soft;
+      }
+      complete(ReasonCode::kFailedAbortedDisarmed, now_ms, snap);
+      return std::nullopt;
+    }
+    if (!reached(now_ms, op_.ramp_wait_until_ms)) return std::nullopt;
+    if (op_.ramp_current > 6) {
+      op_.pre_write_soft = op_.ramp_current;
+      op_.requested = ramp_next_target(op_.ramp_current, snap);
+      state_ = ControlState::kRampWriteSt;
+    } else {
+      op_.ramp_ready_for_off = true;
+      state_ = ControlState::kWriteSl;
+    }
+    return std::nullopt;
+  }
+
+  if (state_ == ControlState::kWriteSt ||
+      state_ == ControlState::kRampWriteSt ||
+      state_ == ControlState::kWriteSl) {
     // Re-check arm at the write TX boundary.
     if (!armed_) {
       complete(ReasonCode::kFailedAbortedDisarmed, now_ms, snap);
       return std::nullopt;
     }
+    const bool st_write = state_ != ControlState::kWriteSl;
     // Pre-TX revalidation; thermal latch may clear here.
     const Effective eff = effective_from(snap);
     thermal_.try_clear(rc_safe_for_thermal(eff), eff.temperature,
                        effective_trip_c(eff.warning, eff.cutoff));
-    if (auto code = validate(eff, snap, true)) {
+    if (auto code = validate(eff, snap, true, st_write)) {
       complete(*code, now_ms, snap);
       return std::nullopt;
     }
-    if (rate_limited(op_.kind, now_ms)) {
+    uint8_t buf[64];
+    size_t len = 0;
+    if (st_write) {
+      // Ramp steps are paced by kRampWait, not the manual st rate limit.
+      if (state_ == ControlState::kWriteSt &&
+          rate_limited(ControlOp::kSt, now_ms)) {
+        complete(ReasonCode::kRejectedRateLimited, now_ms, snap);
+        return std::nullopt;
+      }
+      // No-op detection (no write TX).
+      if (state_ == ControlState::kWriteSt && op_.pre_ra_seen &&
+          op_.pre_ra.soft_limit == op_.requested) {
+        op_.has_readback_soft = true;
+        op_.readback_soft = op_.pre_ra.soft_limit;
+        complete(ReasonCode::kSuccessNoopAlreadyAtLimit, now_ms, snap);
+        return std::nullopt;
+      }
+      if (!build_control_request(Command::kChangeChargeLimit, op_.requested,
+                                 buf, sizeof(buf), &len)) {
+        return std::nullopt;  // unreachable: builder accepts st always
+      }
+      return make_tx(Command::kChangeChargeLimit, buf, len, kTagWrite, 3);
+    }
+    if (rate_limited(ControlOp::kSl, now_ms)) {
       complete(ReasonCode::kRejectedRateLimited, now_ms, snap);
       return std::nullopt;
     }
-    // No-op detection (no write TX).
-    if (op_.kind == ControlOp::kSt && op_.pre_ra_seen &&
-        op_.pre_ra.soft_limit == op_.requested) {
-      op_.has_readback_soft = true;
-      op_.readback_soft = op_.pre_ra.soft_limit;
-      complete(ReasonCode::kSuccessNoopAlreadyAtLimit, now_ms, snap);
-      return std::nullopt;
-    }
-    if (op_.kind == ControlOp::kSl && op_.pre_rc_seen &&
-        op_.pre_rc.power_activated == op_.desired_power) {
+    if (op_.pre_rc_seen && op_.pre_rc.power_activated == op_.desired_power) {
       op_.has_readback_power = true;
       op_.readback_power = op_.pre_rc.power_activated;
       complete(ReasonCode::kSuccessNoopAlreadySet, now_ms, snap);
       return std::nullopt;
     }
-    uint8_t buf[64];
-    size_t len = 0;
-    TxRequest tx;
-    if (op_.kind == ControlOp::kSt) {
-      if (!build_control_request(Command::kChangeChargeLimit, op_.requested,
-                                 buf, sizeof(buf), &len)) {
-        return std::nullopt;  // unreachable: builder accepts st always
-      }
-      tx = make_tx(Command::kChangeChargeLimit, buf, len, kTagWrite, 3);
-    } else {
-      const uint8_t wire = op_.desired_power
-                               ? static_cast<uint8_t>(PowerWire::kOn)
-                               : static_cast<uint8_t>(PowerWire::kOff);
-      if (!build_control_request(Command::kPowerToggle, wire, buf, sizeof(buf),
-                                 &len)) {
-        return std::nullopt;  // unreachable: wire is 0/1 by construction
-      }
-      tx = make_tx(Command::kPowerToggle, buf, len, kTagWrite, 1);
+    const uint8_t wire = op_.desired_power
+                             ? static_cast<uint8_t>(PowerWire::kOn)
+                             : static_cast<uint8_t>(PowerWire::kOff);
+    if (!build_control_request(Command::kPowerToggle, wire, buf, sizeof(buf),
+                               &len)) {
+      return std::nullopt;  // unreachable: wire is 0/1 by construction
     }
-    return tx;
+    return make_tx(Command::kPowerToggle, buf, len, kTagWrite, 1);
   }
 
-  if (state_ == ControlState::kVerifyRa || state_ == ControlState::kVerify2Ra) {
+  if (state_ == ControlState::kVerifyRa ||
+      state_ == ControlState::kRampVerifyRa ||
+      state_ == ControlState::kVerify2Ra) {
     uint8_t buf[64];
     size_t len = 0;
     if (!build_readonly_request(Command::kChargeLimits, 0, false, buf,
@@ -724,7 +774,7 @@ std::optional<TxRequest> ControlSequencer::next_transaction(
       return std::nullopt;
     }
     const uint32_t tag =
-        state_ == ControlState::kVerifyRa ? kTagVerify : kTagVerify2;
+        state_ == ControlState::kVerify2Ra ? kTagVerify2 : kTagVerify;
     return make_tx(Command::kChargeLimits, buf, len, tag, 3);
   }
 
@@ -747,8 +797,8 @@ std::optional<TxRequest> ControlSequencer::next_transaction(
     }
     uint8_t buf[64];
     size_t len = 0;
-    if (!build_control_request(Command::kChangeChargeLimit,
-                               op_.pre_ra.soft_limit, buf, sizeof(buf), &len)) {
+    if (!build_control_request(Command::kChangeChargeLimit, op_.pre_write_soft,
+                               buf, sizeof(buf), &len)) {
       latch();
       complete(ReasonCode::kFailedRollbackSkipped, now_ms, snap);
       return std::nullopt;
@@ -777,10 +827,12 @@ void ControlSequencer::on_txn_result(uint32_t tag, bool transport_ok,
       expected = kTagPrecheckRa;
       break;
     case ControlState::kWriteSt:
+    case ControlState::kRampWriteSt:
     case ControlState::kWriteSl:
       expected = kTagWrite;
       break;
     case ControlState::kVerifyRa:
+    case ControlState::kRampVerifyRa:
     case ControlState::kVerifyRc:
       expected = kTagVerify;
       break;
@@ -790,21 +842,24 @@ void ControlSequencer::on_txn_result(uint32_t tag, bool transport_ok,
     case ControlState::kVerify2Ra:
       expected = kTagVerify2;
       break;
+    case ControlState::kRampWait:
     case ControlState::kIdle:
       break;
   }
   if (tag != expected) return;
 
   // Count frames actually transmitted (vetoed writes sent zero).
-  if (state_ == ControlState::kWriteSt || state_ == ControlState::kWriteSl ||
-      state_ == ControlState::kRollbackSt) {
+  if (state_ == ControlState::kWriteSt ||
+      state_ == ControlState::kRampWriteSt ||
+      state_ == ControlState::kWriteSl || state_ == ControlState::kRollbackSt) {
     stats_.write_tx += attempts_sent;
   }
 
   // Send-vetoed write never hit the wire: resolve without more TX.
   // A vetoed rollback latches (state unknown).
-  if (vetoed &&
-      (state_ == ControlState::kWriteSt || state_ == ControlState::kWriteSl)) {
+  if (vetoed && (state_ == ControlState::kWriteSt ||
+                 state_ == ControlState::kRampWriteSt ||
+                 state_ == ControlState::kWriteSl)) {
     complete(thermal_.latched() ? ReasonCode::kRejectedOverheatEventLatched
                                 : ReasonCode::kFailedAbortedDisarmed,
              now_ms, snap);
@@ -847,11 +902,32 @@ void ControlSequencer::on_txn_result(uint32_t tag, bool transport_ok,
       }
       op_.pre_ra = ra;
       op_.pre_ra_seen = true;
-      state_ = op_.kind == ControlOp::kSl ? ControlState::kWriteSl
-                                          : ControlState::kWriteSt;
+      if (op_.kind == ControlOp::kSl) {
+        const bool charging =
+            op_.pre_rc_seen && (op_.pre_rc.charging_status == 64 ||
+                                op_.pre_rc.charging_status == 66);
+        if (!op_.desired_power && charging && config_.allow_st_while_charging) {
+          op_.ramp_current = ra.soft_limit;
+          if (ra.soft_limit > 6) {
+            op_.pre_write_soft = ra.soft_limit;
+            op_.requested = ramp_next_target(ra.soft_limit, snap);
+            state_ = ControlState::kRampWriteSt;
+          } else {
+            op_.ramp_wait_until_ms = now_ms + config_.ramp_interval_ms;
+            state_ = ControlState::kRampWait;
+          }
+        } else {
+          state_ = ControlState::kWriteSl;
+        }
+      } else {
+        op_.pre_write_soft = ra.soft_limit;
+        state_ = ControlState::kWriteSt;
+      }
       return;
     }
-    case ControlState::kWriteSt: {
+    case ControlState::kWriteSt:
+    case ControlState::kRampWriteSt: {
+      const bool ramp_step = state_ == ControlState::kRampWriteSt;
       op_.reply_kind = ReplyKind::kNoReply;
       op_.has_avr_status = false;
       op_.has_echo = false;
@@ -867,7 +943,8 @@ void ControlSequencer::on_txn_result(uint32_t tag, bool transport_ok,
                                                       : ReplyKind::kOkEcho;
         }
       }
-      state_ = ControlState::kVerifyRa;
+      state_ =
+          ramp_step ? ControlState::kRampVerifyRa : ControlState::kVerifyRa;
       return;
     }
     case ControlState::kWriteSl: {
@@ -894,7 +971,7 @@ void ControlSequencer::on_txn_result(uint32_t tag, bool transport_ok,
       }
       op_.has_readback_soft = true;
       op_.readback_soft = ra.soft_limit;
-      const uint8_t pre = op_.pre_ra.soft_limit;
+      const uint8_t pre = op_.pre_write_soft;
       auto by_reply_kind = [&]() -> ReasonCode {
         switch (op_.reply_kind) {
           case ReplyKind::kEchoMismatch:
@@ -925,7 +1002,59 @@ void ControlSequencer::on_txn_result(uint32_t tag, bool transport_ok,
       if (can_rollback) {
         const uint8_t saved_req = op_.requested;
         op_.requested = pre;
-        can_rollback = !validate(eff, snap, true).has_value();
+        can_rollback = !validate(eff, snap, true, true).has_value();
+        op_.requested = saved_req;
+      }
+      if (!can_rollback) {
+        latch();
+        complete(ReasonCode::kFailedRollbackSkipped, now_ms, snap);
+        return;
+      }
+      state_ = ControlState::kRollbackSt;
+      return;
+    }
+    case ControlState::kRampVerifyRa: {
+      RaReply ra;
+      if (!transport_ok || reply == nullptr || !decode_ra(*reply, &ra)) {
+        latch();
+        complete(ReasonCode::kFailedVerifyTimeout, now_ms, snap);
+        return;
+      }
+      op_.has_readback_soft = true;
+      op_.readback_soft = ra.soft_limit;
+      const uint8_t pre = op_.pre_write_soft;
+      auto by_reply_kind = [&]() -> ReasonCode {
+        switch (op_.reply_kind) {
+          case ReplyKind::kEchoMismatch:
+            return ReasonCode::kFailedEchoMismatch;
+          case ReplyKind::kLimitStatus:
+            return ReasonCode::kFailedLimitStatus;
+          case ReplyKind::kNoReply:
+            return ReasonCode::kFailedReplyTimeout;
+          default:
+            return ReasonCode::kFailedVerifyMismatch;
+        }
+      };
+      if (op_.reply_kind == ReplyKind::kOkEcho &&
+          ra.soft_limit == op_.requested) {
+        op_.ramp_current = ra.soft_limit;
+        last_st_done_ms_ = now_ms;
+        has_st_done_ = true;
+        op_.ramp_wait_until_ms = now_ms + config_.ramp_interval_ms;
+        state_ = ControlState::kRampWait;
+        return;
+      }
+      if (ra.soft_limit == op_.requested || ra.soft_limit == pre) {
+        complete(by_reply_kind(), now_ms, snap);
+        return;
+      }
+      const Effective eff = effective_from(snap);
+      const auto upper = allowed_upper(eff.bounds);
+      bool can_rollback = armed_ && upper.has_value() && pre <= *upper;
+      if (can_rollback) {
+        const uint8_t saved_req = op_.requested;
+        op_.requested = pre;
+        can_rollback = !validate(eff, snap, true, true).has_value();
         op_.requested = saved_req;
       }
       if (!can_rollback) {
@@ -959,7 +1088,7 @@ void ControlSequencer::on_txn_result(uint32_t tag, bool transport_ok,
       }
       op_.has_readback_soft = true;
       op_.readback_soft = ra.soft_limit;
-      if (ra.soft_limit == op_.pre_ra.soft_limit) {
+      if (ra.soft_limit == op_.pre_write_soft) {
         complete(ReasonCode::kFailedRolledBack, now_ms, snap);
       } else {
         latch();
@@ -994,6 +1123,7 @@ void ControlSequencer::on_txn_result(uint32_t tag, bool transport_ok,
       complete(code, now_ms, snap);
       return;
     }
+    case ControlState::kRampWait:
     case ControlState::kIdle:
       return;
   }
@@ -1005,7 +1135,10 @@ void ControlSequencer::abort_for_bootloader(uint32_t now_ms,
   if (state_ == ControlState::kWriteSt || state_ == ControlState::kWriteSl ||
       state_ == ControlState::kVerifyRa || state_ == ControlState::kVerifyRc ||
       state_ == ControlState::kRollbackSt ||
-      state_ == ControlState::kVerify2Ra) {
+      state_ == ControlState::kVerify2Ra ||
+      state_ == ControlState::kRampWriteSt ||
+      state_ == ControlState::kRampVerifyRa ||
+      state_ == ControlState::kRampWait) {
     latch();
   }
   complete(ReasonCode::kRejectedBootloader, now_ms, snap);
@@ -1022,9 +1155,14 @@ const char *ControlSequencer::state_name() const {
       return "precheck";
     case ControlState::kWriteSt:
       return "writing_st";
+    case ControlState::kRampWriteSt:
+      return "ramping_st";
+    case ControlState::kRampWait:
+      return "ramping_wait";
     case ControlState::kWriteSl:
       return "writing_sl";
     case ControlState::kVerifyRa:
+    case ControlState::kRampVerifyRa:
     case ControlState::kVerifyRc:
     case ControlState::kVerify2Ra:
       return "verifying";
